@@ -1,0 +1,628 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kenali Tenaga AR</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="color-scheme" content="only light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<script src="https://nazatulainiabdmajid.github.io/DidikARealiti_AI/ai-adaptif.js"></script>
+<style>
+/* Susun atur: bar fasa Kolb melekat di atas; setiap fasa satu panel; makmal kanvas di tengah. Warna fasa ikut kitaran Kolb. */
+:root{
+  color-scheme: only light;
+  --paper:#F4F6F1; --card:#FFFFFF; --ink:#1B2430; --muted:#5B6675; --line:#D9DED3; --soft:#ECEFE7;
+  --ce:#D9480F; --ce-soft:#FFE8DC; --ro:#6741D9; --ro-soft:#ECE5FF; --ac:#1864AB; --ac-soft:#E1EEFB; --ae:#2B8A3E; --ae-soft:#E3F4E6;
+  --ar:#0B7285; --ai:#C2255C; --ps:#B35C00;
+  --ok:#2B8A3E; --bad:#C92A2A;
+  --f-d:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --f-b:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--paper);color:var(--ink)}
+body{margin:0;font-family:var(--f-b);font-size:16.5px;line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--card)}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-d);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,42px);font-weight:800} h2{font-size:clamp(22px,3.4vw,28px);font-weight:800} h3{font-size:18px;font-weight:600}
+p{margin:0} .muted{color:var(--muted)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--card);border-bottom:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.top .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.brand{font-family:var(--f-d);font-weight:800;margin-right:auto}
+.ph{display:flex;gap:6px;flex-wrap:wrap}
+.phb{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px 4px 5px;display:flex;gap:6px;align-items:center;font-size:14px;font-weight:700;color:var(--ink)}
+.phb .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12.5px}
+.phb[data-p="0"] .n{background:var(--ce)}.phb[data-p="1"] .n{background:var(--ro)}.phb[data-p="2"] .n{background:var(--ac)}.phb[data-p="3"] .n{background:var(--ae)}
+.phb[aria-current="true"]{border-color:var(--ink)}
+.phb.done::after{content:"✓";color:var(--ok);font-weight:800}
+@media (max-width:520px){
+  .brand{display:none}
+  .phb{padding:3px 9px 3px 4px;font-size:13px}
+  .phb .n{width:19px;height:19px}
+  .btn,.opt,.mic{min-height:44px}
+  .garden{height:340px}
+  .tok{padding:5px 8px;font-size:12px}
+  .tok .e{font-size:26px}
+}
+.stars{font-weight:800;color:var(--ps);font-variant-numeric:tabular-nums}
+
+main{padding-block:22px 40px;display:flex;flex-direction:column;gap:18px}
+.hero{display:flex;flex-direction:column;gap:8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;border-top:6px solid var(--c,var(--ink))}
+.panel[data-p="0"]{--c:var(--ce);--cs:var(--ce-soft)}.panel[data-p="1"]{--c:var(--ro);--cs:var(--ro-soft)}.panel[data-p="2"]{--c:var(--ac);--cs:var(--ac-soft)}.panel[data-p="3"]{--c:var(--ae);--cs:var(--ae-soft)}
+.eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.guide{display:flex;gap:12px;align-items:flex-start;background:var(--cs,var(--soft));border-radius:14px;padding:12px 14px}
+.guide .av{flex:none;width:46px;height:46px;border-radius:50%;background:var(--c,var(--ink));color:#fff;display:grid;place-items:center;font-family:var(--f-d);font-weight:800;font-size:22px}
+.guide p{font-size:16px}
+.guide b.who{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 18px;font-weight:700;background:var(--c,var(--ink));color:#fff}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:14.5px}
+.btn.big{font-size:19px;padding:14px 26px;border-radius:16px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.fb{border-radius:10px;padding:9px 12px;font-size:15.5px}
+.fb.ok{background:#E3F4E6;color:var(--ok)}.fb.bad{background:#FFE3E3;color:var(--bad)}.fb.info{background:var(--soft)}
+
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
+th{font-family:var(--f-d);font-size:13.5px;background:var(--soft)}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;background:#fff}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 14px;color:var(--ink)}
+.opt.right{border-color:var(--ok);background:#E3F4E6}.opt.wrong{border-color:var(--bad);background:#FFE3E3}
+textarea{font:inherit;width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);min-height:70px;resize:vertical}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.chal{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.chal button{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;color:var(--ink);display:flex;flex-direction:column;gap:2px}
+.chal button[aria-pressed="true"]{border-color:var(--ae);background:var(--ae-soft)}
+.chal button small{color:var(--muted);font-size:13.5px}
+.chal button.done{border-color:var(--ok)}
+.chal button.done b::after{content:" ✓";color:var(--ok)}
+.evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.evidence div{border-radius:12px;background:var(--soft);padding:10px;text-align:center}
+.evidence b{display:block;font-family:var(--f-d);font-size:26px}
+.mic{border:2px solid var(--ai);color:var(--ai);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700}
+.mic.on{background:var(--ai);color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:all .3s;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.sd{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:1px 7px;margin-right:4px;color:#fff;vertical-align:2px}
+.sd-pencetus{background:#D9480F}.sd-peringatan{background:#6741D9}.sd-cadangan{background:#1864AB}.sd-pujian{background:#2B8A3E}.sd-ganjaran{background:#B35C00}
+#badges{cursor:pointer}
+.mode2{display:flex;gap:10px;flex-wrap:wrap}.mode2 .btn{flex:1 1 240px;justify-content:center}
+.sd-ai{background:#E5F3F6;color:#0B7285;border-color:#0B7285}
+.aia{border:2px solid #0B7285;background:#F1F9FA;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.aiah{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.aiah b{font-size:17px}
+.mpanel{display:flex!important;flex-direction:column;gap:8px}
+.mcur{border:2.5px solid var(--ce);background:var(--ce-soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.mcur.isdone,.mcur.all{border-color:var(--ok);background:#E3F4E6}
+.mlab{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mcur .mt{font-size:18px}.mcur p{margin:0;font-size:15.5px}
+.mdots{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mdots button{font:inherit;font-weight:800;font-size:14px;min-width:44px;min-height:36px;border-radius:999px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.mdots button.done{border-color:var(--ok);background:#E3F4E6}.mdots button.on{outline:3px solid var(--ce);outline-offset:1px}
+.mdots span{font-size:14px;color:var(--muted);margin-left:4px}
+
+.garden{position:relative;height:400px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(#E7F5FF 0%,#F8F9FA 68%,#E9ECEF 68%);touch-action:none;user-select:none}
+.garden video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.9}
+.garden svg.plant{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);height:88%;width:auto;pointer-events:none}
+.garden canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.tok{position:absolute;left:0;top:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 10px;border-radius:14px;background:#fff;border:2px solid var(--line);box-shadow:0 4px 12px rgba(27,36,48,.12);font-weight:700;font-size:13px;cursor:grab;will-change:transform;text-align:center;line-height:1.2}
+.tok .e{font-size:30px;line-height:1.1}
+.tok.held{cursor:grabbing;border-color:var(--ce);box-shadow:0 8px 20px rgba(217,72,15,.3);z-index:6}
+.leafbox{position:absolute;z-index:3;border:3px dashed rgba(24,100,171,.65);border-radius:20px;pointer-events:none;transition:background .3s,border-color .3s}
+.leafbox.hot{border-color:var(--ce);background:rgba(217,72,15,.1)}
+.leafbox.glow{background:rgba(255,224,102,.35);border-color:#F59F00}
+.inleaf{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-height:36px}
+.inleaf span{border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;background:#fff;font-weight:700;font-size:14px}
+.eqn{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-family:var(--f-d);font-weight:800;font-size:clamp(16px,2.6vw,22px);padding:12px;border-radius:12px;background:var(--cs)}
+.eqn .t{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 12px;text-align:center}
+.eqn .t.have{border-color:var(--ok);background:#E3F4E6}
+.eqn .arrow{display:flex;flex-direction:column;align-items:center;font-size:13px;font-family:var(--f-b);font-weight:700;color:var(--muted)}
+.eqn .arrow b{font-size:24px;color:var(--ink)}
+.scene{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:12px}
+.scene .big{font-size:42px}
+
+.credit{max-width:1100px;margin:28px auto 0;padding:18px 16px 26px;border-top:1.5px solid var(--line,#D9DED3);text-align:center;font-size:13.5px;line-height:1.55;color:var(--muted,#5C6670)}
+.credit p{margin:2px 0}.credit b{color:var(--ink,#1B2430)}
+.credit a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.credit .lic{font-size:12.5px}
+.bAR{color:#D9480F}.bAI{color:#1864AB}
+.home{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:14.5px;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;white-space:nowrap;cursor:pointer;font-family:inherit}
+.home.warn{border-color:#C92A2A;color:#C92A2A;background:#FFF5F5}
+.home:hover,.home:focus-visible{border-color:var(--ink)}
+.pnav{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;border-top:1.5px dashed var(--line);margin-top:6px;padding-top:14px}
+.pnav .btn{flex:0 1 auto}.pnav .sp{flex:1}
+</style>
+</head><body>
+<div class="top"><div class="wrap">
+  <button class="home" id="resetAll" type="button" data-key="kenali-tenaga-v1" title="Padam kemajuan dan mula semula">🔄 Mula semula</button>
+  <span class="brand">Kenali Tenaga</span>
+  <nav class="ph" aria-label="Fasa Kolb">
+    <button class="phb" data-p="0" aria-current="true"><span class="n">1</span>Alami</button>
+    <button class="phb" data-p="1"><span class="n">2</span>Renung</button>
+    <button class="phb" data-p="2"><span class="n">3</span>Faham</button>
+    <button class="phb" data-p="3"><span class="n">4</span>Cuba</button>
+  </nav>
+  <span class="stars" id="stars">★ 0</span><span class="stars" id="badges" title="Lencana">🏅 0</span>
+</div></div>
+
+<main class="wrap" id="app">
+  <header class="hero">
+    <span class="muted" style="font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px">Sains Tahun 5 · Sains Fizikal · Tenaga</span>
+    <h1>Kenali Tenaga: Bagaimana tenaga berubah bentuk?</h1>
+    <p class="muted">Main dahulu, fikir kemudian. Aplikasi ini membawa kamu melalui empat fasa kitaran Kolb: alami, renung, faham dan cuba.</p>
+  </header>
+
+  <section class="panel" data-p="0" id="p0">
+    <span class="eyebrow">Fasa 1 · Alami (pengalaman konkrit)</span>
+    <div class="guide"><span class="av">🔋</span><p><b class="who">Bateri</b><span id="g0">Hai! Saya Bateri, kawan tenaga kamu. Kad-kad tenaga sedang terapung di sekeliling pengimbas! Seret kad ke dalam mesin imbas, kemudian tekan "Uji imbas kad" untuk melihat perubahan tenaga yang berlaku.</span></p></div>
+    <div class="row">
+      <div class="mode2"><button class="btn big" id="startBtn">✋ Mula: seret dengan jari / tetikus</button><button class="btn big" style="--c:var(--ar)" id="camBtn">📷 Mula: kamera + gerak tangan</button></div>
+      <span class="muted" id="camStat" style="font-size:14.5px"></span>
+    </div>
+    <div class="missions" id="missions"></div>
+    <div class="garden" id="garden">
+      <video id="vid" playsinline muted hidden></video>
+      <svg class="plant" viewBox="0 0 300 340" aria-hidden="true">
+        <rect x="60" y="30" width="180" height="270" rx="22" fill="#E9ECEF" stroke="#495057" stroke-width="5"/>
+        <rect x="78" y="52" width="144" height="170" rx="14" fill="#D0EBFF" stroke="#1864AB" stroke-width="4" stroke-dasharray="10,6"/>
+        <text x="150" y="128" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-size="18" font-weight="800" fill="#1864AB">Zon Imbas</text>
+        <text x="150" y="152" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-size="13" fill="#495057">Seret kad ke sini</text>
+        <rect x="92" y="242" width="116" height="36" rx="10" fill="#2B8A3E"/>
+        <text x="150" y="266" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">PENGIMBAS TENAGA</text>
+      </svg>
+      <div class="leafbox" id="leafbox"></div>
+      <div id="toks"></div>
+      <canvas id="fx"></canvas>
+    </div>
+    <div class="row" style="justify-content:space-between">
+      <div class="inleaf" id="inleaf"><span class="muted" style="border:0;background:none">Dalam pengimbas: kosong</span></div>
+      <div class="row"><button class="btn" id="testBtn">Uji imbas kad</button><button class="btn ghost sm" id="emptyBtn">Tukar kad / kosongkan</button></div>
+    </div>
+    <p class="muted" style="font-size:14.5px">Seret kad dengan jari atau tetikus ke Zon Imbas. Dengan kamera: cubit (ibu jari + telunjuk) untuk memegang kad, buka jari untuk melepaskan.</p>
+    <div id="fb0"></div>
+  </section>
+
+  <section class="panel" data-p="1" id="p1" hidden>
+    <span class="eyebrow">Fasa 2 · Renung (pemerhatian reflektif)</span>
+    <div class="guide"><span class="av">🔋</span><p><b class="who">Bateri</b><span id="g1">Setiap kali kamu mengimbas kad, keputusannya dicatat dalam log. Mari lihat semula data percubaan kamu dan fikirkan apa yang berubah!</span></p></div>
+    <div class="card"><h3>Log percubaan imbas kad kamu</h3><div class="tbl"><table><thead><tr><th>#</th><th>Kad diimbas</th><th>Tenaga asal</th><th>Perubahan tenaga</th><th>Hasil pemerhatian</th></tr></thead><tbody id="logBody"></tbody></table></div></div>
+    <div class="card" id="roQ"></div>
+    <div class="card">
+      <h3>Apa yang berubah apabila kad diimbas?</h3>
+      <textarea id="roText" placeholder="Tulis atau tekan butang mikrofon dan bercakap."></textarea>
+      <div class="row"><button class="mic" id="roMic">🎤 Cakap</button><button class="btn sm" id="roCheck">Semak refleksi</button><span class="muted" id="roMicStat" style="font-size:14px"></span></div>
+      <div id="roTxtFb"></div>
+    </div>
+    <div class="row"><button class="btn" data-go="2">Teruskan ke Faham</button></div>
+  </section>
+
+  <section class="panel" data-p="2" id="p2" hidden>
+    <span class="eyebrow">Fasa 3 · Faham (konsep abstrak)</span>
+    <div class="guide"><span class="av">🔋</span><p><b class="who">Bateri</b><span id="g2">Tenaga tidak boleh dicipta atau dimusnahkan, tetapi ia boleh <b>berubah bentuk</b>. Jom padankan percubaan kamu dengan konsep <b>jenis tenaga</b> dan <b>perubahan tenaga</b>!</span></p></div>
+    <div class="eqn" id="eqn"></div>
+    <p>Antara bentuk tenaga ialah <b>tenaga elektrik</b>, <b>tenaga kimia</b>, <b>tenaga suria</b>, <b>tenaga cahaya</b>, <b>tenaga haba</b>, <b>tenaga bunyi</b> dan <b>tenaga kinetik</b>. Apabila peralatan digunakan, satu bentuk tenaga bertukar kepada bentuk tenaga yang lain.</p>
+    <div class="card">
+      <h3>Percubaan kamu, dalam bentuk konsep</h3>
+      <div class="opts" id="mapPick"></div>
+      <p id="mapNote"></p>
+    </div>
+    <div class="card">
+      <h3>Terangkan dengan suara sendiri</h3>
+      <p class="muted">Bagaimanakah tenaga berubah bentuk pada satu alat di rumah kamu? (Contoh: lampu, kipas atau seterika)</p>
+      <textarea id="acText" placeholder="Tekan mikrofon dan terangkan, atau taip di sini."></textarea>
+      <div class="row"><button class="mic" id="acMic">🎤 Cakap</button><button class="btn sm" id="acCheck">Semak penerangan</button><span class="muted" id="acMicStat" style="font-size:14px"></span></div>
+      <div id="acFb"></div>
+    </div>
+    <div class="card">
+      <h3>Kuiz Adaptif: Jenis &amp; Perubahan Tenaga</h3>
+      <div id="kuizTenaga"></div>
+    </div>
+    <div class="row"><button class="btn" data-go="3">Teruskan ke Cuba</button></div>
+  </section>
+
+  <section class="panel" data-p="3" id="p3" hidden>
+    <span class="eyebrow">Fasa 4 · Cuba (uji kaji aktif)</span>
+    <div class="guide"><span class="av">🔋</span><p><b class="who">Bateri</b><span id="g3">Sekarang masa untuk menguji pengetahuan baharu! <b>Ramal dahulu</b> jenis dan perubahan tenaga bagi setiap situasi, kemudian uji ramalan kamu.</span></p></div>
+    <div class="aiaBox" id="aiaCubaInfo"></div>
+    <div class="chal" id="chalList"></div>
+    <div class="card">
+      <h3 id="cTitle"></h3>
+      <div class="scene"><span class="big" id="cIcon"></span><p id="cDesc" style="flex:1 1 240px"></p></div>
+      <div id="cAsk" class="sliders"></div>
+      <div class="row"><button class="btn" id="cTest">Uji</button></div>
+      <div id="cFb"></div>
+    </div>
+    <div class="card">
+      <h3>Bukti: pengalaman menjadi pengetahuan</h3>
+      <div class="evidence">
+        <div><b id="evDone">0/4</b>situasi selesai</div>
+        <div><b id="evAcc">–</b>ketepatan ramalan</div>
+        <div><b id="evTrials">0</b>percubaan imbas kad</div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const KEY="kenali-tenaga-v1";
+let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){S={};}
+S.stars=S.stars||0;S.log=S.log||[];S.mis=S.mis||{};S.phase=S.phase||0;S.done=S.done||{};S.chal=S.chal||{};S.preds=S.preds||[];S.badges=S.badges||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+let tT;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tT);tT=setTimeout(()=>e.classList.remove("show"),2800);}
+const PRAISE=["Hebat!","Syabas!","Bagus sekali!","Tepat!","Cemerlang!"];const pr=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
+function star(n){S.stars+=n;save();$("#stars").textContent="★ "+S.stars;}
+
+/* ===== Sokongan Dialog (Oinas-Kukkonen & Harjumaa, 2009) ===== */
+const SD_L={pencetus:"Pencetus",peringatan:"Peringatan",cadangan:"Cadangan",pujian:"Pujian",ganjaran:"Ganjaran"};
+const sdChip=t=>`<span class="sd sd-${t}">${SD_L[t]||t}</span> `;
+function sd(type,html){
+  const p=document.querySelector('.panel:not([hidden]) .guide p');
+  if(!p)return;
+  const sp=p.querySelector('span[id]');
+  if(sp){sp.innerHTML=sdChip(type)+html;}
+}
+function badgeUI(){const b=$("#badges");if(b)b.textContent="🏅 "+S.badges.length;}
+function award(name){if(S.badges.includes(name))return;S.badges.push(name);save();badgeUI();sd("ganjaran",`Tahniah! Kamu menerima lencana <b>${name}</b>.`);toast("🏅 Ganjaran: lencana "+name);}
+badgeUI();
+$("#badges").onclick=()=>toast(S.badges.length?"Lencana kamu: "+S.badges.join(", "):"Belum ada lencana. Selesaikan misi untuk mendapatkannya.");
+function sdIdle(getMsg){
+  let last=Date.now(),sent=false;
+  ["pointerdown","keydown","input"].forEach(ev=>document.addEventListener(ev,()=>{last=Date.now();sent=false;},true));
+  setInterval(()=>{if(sent||document.hidden||Date.now()-last<25000)return;const m=getMsg();if(!m)return;sent=true;sd("peringatan",m);toast("Peringatan: "+m.replace(/<[^>]+>/g,""));},5000);
+}
+function sdCheck(text,K,fbEl){
+  const t=(text||"").toLowerCase();
+  if(t.trim().length<8){fbEl.innerHTML='<div class="fb info">Tulis atau cakap satu atau dua ayat dahulu.</div>';sd("cadangan","Cuba terangkan dalam satu atau dua ayat.");return 0;}
+  const got=K.filter(([,re])=>re.test(t)).map(([k])=>k),miss=K.filter(([,re])=>!re.test(t)).map(([k])=>k),good=got.length>=Math.min(2,K.length);
+  fbEl.innerHTML=`<div class="fb ${good?"ok":"info"}">${good?"Bagus! ":""}Jawapan kamu menyentuh: <b>${got.join(", ")||"belum ada idea utama"}</b>.${miss.length?" Idea yang tertinggal: <b>"+miss.join(", ")+"</b>.":" Lengkap!"}</div>`;
+  if(good)sd("pujian",`Jawapan yang baik! Kamu menyebut ${got.join(", ")}.`);else sd("cadangan","Cuba masukkan juga: "+miss.join(", ")+".");
+  return got.length;
+}
+function sdTag(type){
+  const sp=document.querySelector('.panel:not([hidden]) .guide p span[id]');
+  if(sp&&!sp.querySelector('.sd'))sp.insertAdjacentHTML('afterbegin',sdChip(type));
+}
+
+/* Panel misi */
+let MSEL=null;
+function misUI(el,MIS,done,opt){
+  opt=opt||{};const n=MIS.filter(m=>done[m.id]).length;if(el._n!==n){el._n=n;MSEL=null;}
+  const cur=MIS.find(m=>!done[m.id]),f=MIS.find(m=>m.id===MSEL)||cur;let h;
+  if(!f)h=`<div class="mcur all"><span class="mlab">Semua ${MIS.length} misi selesai ✓</span><b>Tahniah! Teruskan ke fasa 2 Renung.</b></div>`;
+  else{const i=MIS.indexOf(f),st=opt.started&&opt.started();
+    h=`<div class="mcur ${done[f.id]?"isdone":""}"><span class="mlab">🎯 Misi ${i+1} daripada ${MIS.length}${done[f.id]?" · selesai ✓":f===cur?" · sekarang":""}</span><b class="mt">${f.t}</b>${f.h?`<p>💡 <b>Cara:</b> ${f.h}</p>`:""}${!st&&opt.start?`<button class="btn sm mgo">▶ Mula misi ini</button>`:""}</div>`;}
+  h+=`<div class="mdots" role="group" aria-label="Pilih misi">${MIS.map((m,i)=>`<button class="${done[m.id]?"done":""} ${f&&m.id===f.id?"on":""}" data-m="${m.id}" aria-label="Misi ${i+1}">${i+1}${done[m.id]?" ✓":""}</button>`).join("")}<span>${n}/${MIS.length} selesai</span></div>`;
+  el.innerHTML=h;el.classList.add("mpanel");
+  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{MSEL=b.dataset.m;misUI(el,MIS,done,opt);});
+  const g=el.querySelector(".mgo");if(g)g.onclick=()=>{opt.start();misUI(el,MIS,done,opt);};
+}
+
+/* Navigasi fasa */
+$("#stars").textContent="★ "+S.stars;
+function go(p){
+  try{if(p!==0&&window.__handOff)window.__handOff();}catch(e){}
+  S.phase=p;save();
+  $$(".panel").forEach(x=>x.hidden=+x.dataset.p!==p);
+  $$(".phb").forEach(b=>{b.setAttribute("aria-current",+b.dataset.p===p);b.classList.toggle("done",!!S.done[b.dataset.p]);});
+  setTimeout(()=>sdTag(["pencetus","peringatan","cadangan","pencetus"][p]),0);
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(p===0){layout();if(G.toks.length&&!G.toks[0].w)build();}
+  if(p===1)renderRO();
+  if(p===2)renderAC();
+  if(p===3)renderAE();
+}
+$$(".phb").forEach(b=>b.onclick=()=>go(+b.dataset.p));
+$$("[data-go]").forEach(b=>b.onclick=()=>{S.done[S.phase]=true;go(+b.dataset.go);});
+
+/* ================= FASA 1: IMBAS KAD TENAGA ================= */
+const ITEMS=[
+  {k:"lampu",e:"💡",n:"Kad Lampu Suluh",asal:"Tenaga kimia",ubah:"Tenaga kimia → tenaga elektrik → tenaga cahaya + tenaga haba",hasil:"Lampu menyala terang dan terasa sedikit panas.",cahaya:true},
+  {k:"kipas",e:"🌀",n:"Kad Kipas Angin",asal:"Tenaga elektrik",ubah:"Tenaga elektrik → tenaga kinetik + tenaga bunyi",hasil:"Bilah kipas berpusing dan menghasilkan angin.",kinetik:true},
+  {k:"radio",e:"📻",n:"Kad Radio",asal:"Tenaga elektrik",ubah:"Tenaga elektrik → tenaga bunyi",hasil:"Lagu dan suara kedengaran dari pembesar suara.",bunyi:true},
+  {k:"suria",e:"☀️",n:"Kad Panel Suria",asal:"Tenaga suria",ubah:"Tenaga suria → tenaga elektrik",hasil:"Cahaya matahari ditukar kepada arus elektrik.",suria:true},
+  {k:"seterika",e:"👔",n:"Kad Seterika",asal:"Tenaga elektrik",ubah:"Tenaga elektrik → tenaga haba",hasil:"Tapak seterika menjadi panas untuk menggosok baju.",haba:true},
+  {k:"makanan",e:"🍎",n:"Kad Makanan",asal:"Tenaga kimia",ubah:"Tenaga kimia → tenaga kinetik + tenaga haba",hasil:"Badan dapat bergerak aktif selepas makan.",kimia:true}
+];
+const ITEM_MAP=Object.fromEntries(ITEMS.map(i=>[i.k,i]));
+const garden=$("#garden"),fx=$("#fx"),fctx=fx.getContext("2d");
+const G={toks:[],held:null,leaf:new Set(),parts:[]};
+let started=false;
+function leafRect(){const svg=$("svg.plant"),r=svg.getBoundingClientRect(),gr=garden.getBoundingClientRect(),sc=r.height/340;return {x:r.left-gr.left+78*sc,y:r.top-gr.top+52*sc,w:144*sc,h:170*sc};}
+function layout(){const d=window.devicePixelRatio||1;fx.width=garden.clientWidth*d;fx.height=garden.clientHeight*d;fctx.setTransform(d,0,0,d,0,0);
+  const L=leafRect(),lb=$("#leafbox");lb.style.left=L.x+"px";lb.style.top=L.y+"px";lb.style.width=L.w+"px";lb.style.height=L.h+"px";}
+window.addEventListener("resize",layout);
+function build(){$("#toks").innerHTML="";const W=garden.clientWidth,H=garden.clientHeight;
+  G.toks=ITEMS.filter(i=>!G.leaf.has(i.k)).map((it,n)=>{
+    const el=document.createElement("div");el.className="tok";el.innerHTML=`<span class="e">${it.e}</span>${it.n}`;$("#toks").appendChild(el);
+    const side=n%2===0;
+    const t={it,el,w:el.offsetWidth,h:el.offsetHeight,x:side?10+Math.random()*(W*0.24):W*0.72+Math.random()*(W*0.18),y:20+Math.random()*(H*0.56),vx:(Math.random()-.5)*38,vy:(Math.random()-.5)*38,wob:Math.random()*6};
+    el.addEventListener("pointerdown",e=>{if(!started)return;e.preventDefault();garden.setPointerCapture&&garden.setPointerCapture(e.pointerId);grab(t,e.clientX-garden.getBoundingClientRect().left,e.clientY-garden.getBoundingClientRect().top);});
+    return t;
+  });
+}
+function grab(t,x,y){if(G.held)return;G.held=t;t.ox=x-t.x;t.oy=y-t.y;t.el.classList.add("held");}
+function inLeaf(x,y){const L=leafRect();return x>L.x&&x<L.x+L.w&&y>L.y&&y<L.y+L.h;}
+function moveHeld(x,y){const t=G.held;if(!t)return;t.x=x-t.ox;t.y=y-t.oy;$("#leafbox").classList.toggle("hot",inLeaf(x,y));}
+function release(x,y){const t=G.held;if(!t)return;G.held=null;t.el.classList.remove("held");$("#leafbox").classList.remove("hot");
+  if(inLeaf(x,y)){G.leaf.clear();G.leaf.add(t.it.k);build();renderLeaf();toast(t.it.n+" sedia diimbas!");}}
+const gpos=e=>{const r=garden.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
+garden.addEventListener("pointermove",e=>{if(G.held&&!(hand&&hand.on)){const p=gpos(e);moveHeld(p.x,p.y);}});
+garden.addEventListener("pointerup",e=>{if(G.held&&!(hand&&hand.on)){const p=gpos(e);release(p.x,p.y);}});
+garden.addEventListener("pointercancel",()=>{if(G.held&&!(hand&&hand.on))release(-1,-1);});
+function renderLeaf(){$("#inleaf").innerHTML=G.leaf.size?"<b style='font-size:14px'>Dalam pengimbas:</b>"+[...G.leaf].map(k=>`<span>${ITEM_MAP[k].e} ${ITEM_MAP[k].n}</span>`).join(""):`<span class="muted" style="border:0;background:none">Dalam pengimbas: kosong</span>`;}
+$("#emptyBtn").onclick=()=>{G.leaf.clear();renderLeaf();build();$("#leafbox").classList.remove("glow");};
+$("#startBtn").onclick=()=>{started=true;$("#startBtn").hidden=true;sd("pencetus","Misi 1: imbas kad yang menghasilkan cahaya. Seret kad ke Zon Imbas, kemudian tekan Uji imbas kad.");toast("Misi 1 dimulakan");renderMissions();};
+
+const MIS=[
+  {id:"m1",t:"Imbas kad yang menukar tenaga kimia kepada elektrik, cahaya dan haba.",h:"Seret <b>💡 Kad Lampu Suluh</b> ke Zon Imbas, kemudian tekan <b>Uji imbas kad</b>.",ok:r=>r.k==="lampu"},
+  {id:"m2",t:"Imbas kad yang menghasilkan tenaga kinetik (gerakan).",h:"Tukar kad dan seret <b>🌀 Kad Kipas Angin</b> ke Zon Imbas, kemudian tekan <b>Uji imbas kad</b>.",ok:r=>r.k==="kipas"},
+  {id:"m3",t:"Imbas kad yang menukar tenaga suria kepada elektrik.",h:"Seret <b>☀️ Kad Panel Suria</b> ke Zon Imbas, kemudian tekan <b>Uji imbas kad</b>.",ok:r=>r.k==="suria"},
+  {id:"m4",t:"Imbas satu kad lain pilihan kamu (Radio, Seterika atau Makanan).",h:"Seret mana-mana kad lain untuk melihat perubahan tenaga yang berbeza.",ok:r=>["radio","seterika","makanan"].includes(r.k)}
+];
+function renderMissions(){misUI($("#missions"),MIS,S.mis,{started:()=>started,start:()=>{if(!started)$("#startBtn").click();}});}
+renderMissions();
+
+$("#testBtn").onclick=()=>{
+  if(!started){toast("Pilih cara bermula dahulu (butang ✋ atau 📷)");return;}
+  if(!G.leaf.size){toast("Seret satu kad ke dalam Zon Imbas dahulu.");return;}
+  const k=[...G.leaf][0],it=ITEM_MAP[k];
+  const r={k,n:it.n,e:it.e,asal:it.asal,ubah:it.ubah,hasil:it.hasil};
+  S.log.push(r);if(S.log.length>40)S.log.shift();
+  star(1);spawn();$("#leafbox").classList.add("glow");
+  let msg=`<b>${it.n}</b> diimbas! Perubahan tenaga: <b>${it.ubah}</b>. ${it.hasil}`;
+  for(const m of MIS){
+    if(!S.mis[m.id]&&m.ok(r)){
+      S.mis[m.id]=true;star(2);
+      msg=`${sdChip("pujian")}${pr()} Misi selesai: ${m.t} — <b>${it.ubah}</b>.`;
+      break;
+    }
+  }
+  const left=MIS.filter(m=>!S.mis[m.id]).length;
+  $("#fb0").innerHTML=`<div class="fb ok">${msg}</div>`+(left===0?`<div class="fb info" style="margin-top:8px"><b>Semua misi selesai!</b> Jom lihat log percubaan kamu. <button class="btn sm" style="--c:var(--ro)" id="toRO">Ke Renung</button></div>`:"");
+  if(left===0){S.done[0]=true;award("Peneroka Tenaga");const b=$("#toRO");if(b)b.onclick=()=>go(1);}
+  const nx=MIS.find(m=>!S.mis[m.id]);
+  sd(left===0?"ganjaran":"pujian",nx?"Seterusnya: "+nx.t+" Tukar kad di Zon Imbas dan uji lagi.":"Semua 4 misi selesai! Teruskan ke fasa Renung.");
+  renderMissions();save();
+};
+
+function spawn(){const L=leafRect();for(let i=0;i<16;i++)G.parts.push({x:L.x+L.w*(0.2+Math.random()*0.6),y:L.y+L.h*(0.2+Math.random()*0.6),vy:-35-Math.random()*45,vx:(Math.random()-.5)*25,r:4+Math.random()*5,life:1+Math.random()});}
+let last=performance.now();
+function loop(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;const W=garden.clientWidth,H=garden.clientHeight;
+  if(!W){requestAnimationFrame(loop);return;}
+  fctx.clearRect(0,0,W,H);
+  G.toks.forEach(k=>{if(k===G.held)return;k.x+=k.vx*dt;k.y+=k.vy*dt;k.wob+=dt*2;
+    if(k.x<6){k.x=6;k.vx=Math.abs(k.vx);}if(k.x+k.w>W-6){k.x=W-6-k.w;k.vx=-Math.abs(k.vx);}
+    if(k.y<6){k.y=6;k.vy=Math.abs(k.vy);}if(k.y+k.h>H*0.72){k.y=H*0.72-k.h;k.vy=-Math.abs(k.vy);}
+    if(Math.hypot(k.vx,k.vy)<15){k.vx+=(Math.random()-.5)*14;k.vy+=(Math.random()-.5)*14;}});
+  G.toks.forEach(k=>{const rot=k===G.held?0:Math.sin(k.wob)*0.05;k.el.style.transform=`translate(${k.x}px,${k.y}px) rotate(${rot}rad)${k===G.held?" scale(1.08)":""}`;});
+  G.parts=G.parts.filter(p=>(p.life-=dt*0.6)>0);
+  G.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;fctx.globalAlpha=Math.min(1,p.life);fctx.fillStyle="#F59F00";fctx.beginPath();fctx.arc(p.x,p.y,p.r,0,Math.PI*2);fctx.fill();});
+  fctx.globalAlpha=1;
+  if(hand.on&&hand.pts){hand.draw(fctx,t);}
+  if(!started){fctx.fillStyle="rgba(27,36,48,.5)";fctx.fillRect(0,0,W,H);fctx.fillStyle="#fff";fctx.font="800 22px 'Bricolage Grotesque',sans-serif";fctx.textAlign="center";fctx.fillText("Pilih cara bermula di atas",W/2,H/2);}
+  trackHand();requestAnimationFrame(loop);
+}
+
+/* ===== Modul tangan AI (MediaPipe Hands: HandLandmarker, 21 titik sendi, cubit) ===== */
+const HAND_LINKS=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+function camErr(e){const n=e&&e.name||"",m=e&&e.message||String(e);
+  if(n==="NotAllowedError"||n==="SecurityError")return "kebenaran kamera disekat";
+  if(n==="NotReadableError"||n==="TrackStartError"||/could not start|in use/i.test(m))return "kamera sedang digunakan aplikasi lain";
+  if(n==="NotFoundError"||n==="OverconstrainedError")return "tiada kamera dijumpai";
+  if(/import|fetch|network|Failed to load/i.test(m))return "AI pengesan tangan gagal dimuat";
+  return m;}
+async function makeLandmarker(vision,fs){const opt=d=>({baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",delegate:d},runningMode:"VIDEO",numHands:1});
+  try{return await vision.HandLandmarker.createFromOptions(fs,opt("GPU"));}catch(e){return await vision.HandLandmarker.createFromOptions(fs,opt("CPU"));}}
+function makeHand(box,video){
+  const H={on:false,pts:null,x:null,y:null,pinch:false,was:false,hl:null,lastT:-1};
+  H.start=async(stat)=>{H.cancel=false;H.starting=true;try{await H._start(stat);}finally{H.starting=false;}};
+  const CX=()=>{if(H.cancel)throw new Error("dibatalkan");};
+  H._start=async(stat)=>{
+    if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("kamera memerlukan pautan https");
+    stat("Membuka kamera…");
+    let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:640,height:480},audio:false});}catch(e){throw new Error(camErr(e));}
+    if(H.cancel){stream.getTracks().forEach(t=>t.stop());CX();}video.srcObject=stream;video.hidden=false;await video.play();CX();
+    stat("Memuatkan AI pengesan tangan…");
+    let vision;try{vision=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14");}catch(e){throw new Error(camErr(new Error("import "+(e&&e.message))));}
+    const fs=await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    H.hl=await makeLandmarker(vision,fs);
+    if(H.cancel){H.stop();CX();}
+    H.on=true;
+  };
+  H.stop=()=>{H.cancel=true;H.on=false;H.pts=null;H.x=null;H.pinch=false;try{const s=video.srcObject;if(s)s.getTracks().forEach(t=>t.stop());}catch(e){}video.srcObject=null;video.hidden=true;try{if(H.hl)H.hl.close();}catch(e){}H.hl=null;};
+  H.update=(thr)=>{H.was=H.pinch;
+    if(!H.on||!H.hl||video.readyState<2||video.currentTime===H.lastT)return false;H.lastT=video.currentTime;
+    const res=H.hl.detectForVideo(video,performance.now());
+    if(!res.landmarks||!res.landmarks.length){H.pts=null;H.x=null;H.pinch=false;return true;}
+    const W=box.clientWidth,Hh=box.clientHeight,vw=video.videoWidth||640,vh=video.videoHeight||480,sc=Math.max(W/vw,Hh/vh),ox=(W-vw*sc)/2,oy=(Hh-vh*sc)/2;
+    H.pts=res.landmarks[0].map(p=>({x:W-(p.x*vw*sc+ox),y:p.y*vh*sc+oy}));
+    const a=H.pts[4],b=H.pts[8],w=H.pts[0];H.x=(a.x+b.x)/2;H.y=(a.y+b.y)/2;
+    const span=Math.hypot(w.x-H.pts[9].x,w.y-H.pts[9].y)||1;
+    const tips=[8,12,16,20].map(k=>Math.hypot(H.pts[k].x-w.x,H.pts[k].y-w.y)).reduce((s,v)=>s+v,0)/4;
+    H.pinch=Math.hypot(a.x-b.x,a.y-b.y)<(thr||45)||tips<span*1.05;return true;};
+  H.draw=(ctx,t)=>{if(!H.on||!H.pts)return;const col=H.pinch?"#F59F00":"#06B6D4";ctx.save();
+    ctx.strokeStyle=col;ctx.lineWidth=3;ctx.shadowColor=col;ctx.shadowBlur=8;
+    HAND_LINKS.forEach(([i,j])=>{ctx.beginPath();ctx.moveTo(H.pts[i].x,H.pts[i].y);ctx.lineTo(H.pts[j].x,H.pts[j].y);ctx.stroke();});
+    ctx.fillStyle="#fff";H.pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fill();});ctx.shadowBlur=0;
+    const r=H.pinch?13+Math.sin((t||0)/120)*3:22;ctx.lineWidth=3;ctx.beginPath();ctx.arc(H.x,H.y,r,0,Math.PI*2);ctx.stroke();
+    ctx.font="700 12px 'Atkinson Hyperlegible',sans-serif";ctx.textAlign="center";ctx.fillStyle=col;ctx.fillText(H.pinch?"✊ MEMEGANG":"🖐️ SEDIA",H.x,H.y-r-8);ctx.restore();};
+  return H;
+}
+const hand=makeHand(garden,$("#vid"));
+function trackHand(){if(!hand.update(45))return;
+  if(hand.x==null){if(G.held)release(-1,-1);return;}
+  if(hand.pinch&&!hand.was&&started){let best=null,bd=1e9;G.toks.forEach(k=>{const d=Math.hypot(k.x+k.w/2-hand.x,k.y+k.h/2-hand.y);if(d<bd&&d<90){bd=d;best=k;}});if(best)grab(best,hand.x,hand.y);}
+  if(hand.pinch&&G.held)moveHeld(hand.x,hand.y);
+  if(!hand.pinch&&hand.was&&G.held)release(hand.x,hand.y);}
+$("#camBtn").onclick=async()=>{const st=$("#camStat");
+  if(hand.on||hand.starting){hand.stop();$("#camBtn").innerHTML="📷 Mula: kamera + gerak tangan";st.textContent="Kamera ditutup. Teruskan dengan jari atau tetikus.";return;}
+  $("#camBtn").innerHTML="⏹ Tutup kamera";
+  try{await hand.start(t=>st.textContent=t);if(!started)$("#startBtn").click();st.textContent="Gerak tangan aktif: rangka tangan 21 titik kelihatan. Cubit kad untuk memegang dan seret ke Zon Imbas.";}
+  catch(e){$("#camBtn").innerHTML="📷 Mula: kamera + gerak tangan";if(e&&e.message==="dibatalkan")return;st.textContent="Kamera tidak dapat digunakan ("+(e&&e.message?e.message:e)+"). Guna sentuhan atau tetikus.";hand.on=false;}};
+window.__handOff=()=>{if(hand.on||hand.starting){hand.stop();$("#camBtn").innerHTML="📷 Mula: kamera + gerak tangan";}};
+
+/* ================= FASA 2: RENUNG ================= */
+function sample(){if(S.log.length>=2)return S.log;return [ITEM_MAP.lampu,ITEM_MAP.kipas,ITEM_MAP.suria].map(i=>({k:i.k,n:i.n,e:i.e,asal:i.asal,ubah:i.ubah,hasil:i.hasil}));}
+function renderRO(){
+  const d=sample(),own=S.log.length>=2;
+  $("#logBody").innerHTML=d.map((r,i)=>`<tr><td>${i+1}</td><td>${r.e} ${r.n}</td><td>${r.asal}</td><td><b>${r.ubah}</b></td><td>${r.hasil}</td></tr>`).join("")+(own?"":`<tr><td colspan="5" class="muted">Contoh data. Kembali ke fasa Alami untuk menghasilkan log kamu sendiri.</td></tr>`);
+  const qs=[
+    {q:"Apa yang berubah apabila <b>Kad Lampu Suluh</b> diimbas?",o:["Tenaga kimia bertukar kepada tenaga elektrik, kemudian tenaga cahaya dan tenaga haba","Tenaga bunyi bertukar kepada tenaga elektrik","Tiada perubahan tenaga"],a:0,why:"Bateri dalam lampu suluh menyimpan tenaga kimia yang bertukar kepada tenaga elektrik, kemudian menjadi tenaga cahaya dan tenaga haba."},
+    {q:"Apa yang berubah apabila <b>Kad Kipas Angin</b> diimbas?",o:["Tenaga haba menjadi tenaga cahaya","Tenaga elektrik bertukar kepada tenaga kinetik dan tenaga bunyi","Tenaga kimia menjadi tenaga suria"],a:1,why:"Kipas menggunakan tenaga elektrik untuk menggerakkan bilah (tenaga kinetik) dan menghasilkan sedikit tenaga bunyi."},
+    {q:"Apa yang berubah apabila <b>Kad Panel Suria</b> diimbas?",o:["Tenaga suria bertukar kepada tenaga elektrik","Tenaga elektrik menjadi tenaga suria","Tenaga kinetik menjadi haba"],a:0,why:"Panel suria menyerap cahaya matahari dan menukarnya kepada tenaga elektrik."}
+  ];
+  let i=0;const show=()=>{const q=qs[i];$("#roQ").innerHTML=`<h3>Renung ${i+1}/3</h3><p>${q.q}</p><div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join("")}</div><div id="roFb"></div>`;
+    $$("#roQ .opt").forEach(b=>b.onclick=()=>{if($("#roQ .right"))return;const ok=+b.dataset.k===q.a;b.classList.add(ok?"right":"wrong");if(!ok)$$("#roQ .opt")[q.a].classList.add("right");if(ok){star(1);sd("pujian",pr()+" "+q.why);}else sd("cadangan","Lihat semula log percubaan. "+q.why);
+      $("#roFb").innerHTML=`<div class="fb ${ok?"ok":"bad"}">${ok?pr():"Belum tepat."} ${q.why}</div>`+(i<2?`<div class="row" style="margin-top:8px"><button class="btn sm" id="roNext">Soalan seterusnya</button></div>`:`<div class="fb info" style="margin-top:8px">Hebat! Kamu sudah memahami perubahan tenaga daripada data sendiri.</div>`);
+      const n=$("#roNext");if(n)n.onclick=()=>{i++;show();};if(i===2)S.done[1]=true;save();});};show();
+}
+function mic(btn,ta,stat,cb){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  btn.onclick=()=>{if(!SR){stat.textContent="Pelayar ini tidak menyokong suara ke teks. Taip sahaja.";return;}
+    try{const r=new SR();r.lang="ms-MY";r.interimResults=true;const base=ta.value?ta.value+" ":"";btn.classList.add("on");stat.textContent="Mendengar… bercakap sekarang.";
+      r.onresult=e=>{let t="";for(const res of e.results)t+=res[0].transcript;ta.value=base+t;ta.dispatchEvent(new Event("input"));};
+      r.onerror=e=>{stat.textContent="Tidak dapat mendengar ("+e.error+"). Cuba lagi atau taip.";};
+      r.onend=()=>{btn.classList.remove("on");if(stat.textContent.startsWith("Mendengar"))stat.textContent="Selesai. Jawapan disemak.";if(cb)cb();};r.start();}catch(e){stat.textContent="Suara ke teks tidak dapat dimulakan.";}};}
+const RO_K=[["tenaga asal",/kimia|elektrik|suria|matahari/],["perubahan",/tukar|berubah|ubah|jadi|menjadi/],["tenaga hasil",/cahaya|haba|panas|kinetik|gerak|bunyi|elektrik/]];
+mic($("#roMic"),$("#roText"),$("#roMicStat"),()=>$("#roCheck").click());
+$("#roCheck").onclick=()=>{const n=sdCheck($("#roText").value,RO_K,$("#roTxtFb"));if(n>=2&&!S.roStar){S.roStar=true;star(1);}};
+$("#roText").value=S.roText||"";$("#roText").oninput=()=>{S.roText=$("#roText").value;save();};
+
+/* ================= FASA 3: FAHAM (AIAdaptif.kuiz) ================= */
+let mapSel=0;
+function renderAC(){
+  const d=sample();if(mapSel>=d.length)mapSel=0;
+  $("#mapPick").innerHTML=d.map((r,i)=>`<button class="opt" data-i="${i}" ${i===mapSel?'style="border-color:var(--ac);background:var(--ac-soft)"':""}>${r.e} ${r.n}</button>`).join("");
+  $$("#mapPick .opt").forEach(b=>b.onclick=()=>{mapSel=+b.dataset.i;renderAC();});
+  const r=d[mapSel],parts=r.ubah.split("→").map(x=>x.trim());
+  $("#eqn").innerHTML=parts.map((p,idx)=>`<span class="t have">${p}</span>`+(idx<parts.length-1?`<span class="arrow">berubah<b>→</b></span>`:"")).join("");
+  $("#mapNote").innerHTML=`Dalam percubaan <b>${r.n}</b>, urutan perubahan tenaga ialah: <b>${r.ubah}</b>.`;
+  $("#acText").value=S.acText||"";
+}
+const AC_K=[["alat",/lampu|kipas|radio|seterika|televisyen|tv|telefon|dapur|kereta/],["tenaga asal",/elektrik|kimia|suria|matahari|bateri/],["tenaga hasil",/cahaya|haba|panas|kinetik|gerak|bunyi/],["perubahan",/tukar|berubah|ubah|jadi|menjadi/]];
+mic($("#acMic"),$("#acText"),$("#acMicStat"),()=>$("#acCheck").click());
+$("#acCheck").onclick=()=>{const n=sdCheck($("#acText").value,AC_K,$("#acFb"));if(n>=3&&!S.acStar){S.acStar=true;star(2);}};
+$("#acText").oninput=()=>{S.acText=$("#acText").value;save();};
+
+if(window.AIAdaptif&&AIAdaptif.kuiz){
+  AIAdaptif.kuiz("#kuizTenaga",{
+    soalan:[
+      {lvl:1,c:"jenis",t:"Apakah sumber tenaga yang disimpan di dalam bateri dan makanan?",o:["Tenaga kimia","Tenaga bunyi","Tenaga cahaya","Tenaga suria"],a:"Tenaga kimia",h:"Tenaga ini tersimpan di dalam bahan sebelum digunakan."},
+      {lvl:1,c:"jenis",t:"Matahari ialah sumber utama bagi...",o:["Tenaga suria","Tenaga elektrik","Tenaga kinetik","Tenaga bunyi"],a:"Tenaga suria",h:"Ia berkaitan dengan cahaya dan haba daripada matahari."},
+      {lvl:1,c:"jenis",t:"Tenaga yang dimiliki oleh objek yang sedang bergerak dipanggil...",o:["Tenaga kinetik","Tenaga kimia","Tenaga haba","Tenaga keupayaan"],a:"Tenaga kinetik",h:"Contohnya kipas yang berpusing dan budak berlari."},
+      {lvl:2,c:"perubahan",t:"Apakah perubahan tenaga apabila sebuah <b>kipas angin</b> dipasang?",o:["Tenaga elektrik → kinetik + bunyi","Tenaga cahaya → haba","Tenaga kimia → suria","Tenaga bunyi → elektrik"],a:"Tenaga elektrik → kinetik + bunyi",h:"Kipas menggunakan elektrik dan bilahnya berpusing."},
+      {lvl:2,c:"perubahan",t:"Apabila <b>seterika elektrik</b> digunakan, tenaga elektrik berubah menjadi...",o:["Tenaga haba","Tenaga bunyi","Tenaga kinetik","Tenaga kimia"],a:"Tenaga haba",h:"Seterika terasa panas apabila disentuh."},
+      {lvl:2,c:"perubahan",t:"<b>Panel suria</b> di atas bumbung rumah menukar tenaga suria kepada...",o:["Tenaga elektrik","Tenaga bunyi","Tenaga kimia","Tenaga kinetik"],a:"Tenaga elektrik",h:"Tenaga ini menghidupkan lampu dan peralatan rumah."},
+      {lvl:3,c:"aplikasi",t:"Sebuah <b>kereta mainan berbateri</b> bergerak sambil mengeluarkan bunyi. Apakah perubahan tenaganya?",o:["Kimia → elektrik → kinetik + bunyi","Suria → haba → bunyi","Kinetik → kimia → cahaya","Elektrik → suria → haba"],a:"Kimia → elektrik → kinetik + bunyi",h:"Bateri membekalkan tenaga kimia dahulu."},
+      {lvl:3,c:"aplikasi",t:"Mengapakah lampu suluh yang dipasang lama terasa panas di bahagian mentolnya?",o:["Sebahagian tenaga berubah menjadi tenaga haba","Lampu menyerap haba dari udara","Tenaga bunyi bertukar menjadi cahaya","Tiada perubahan tenaga berlaku"],a:"Sebahagian tenaga berubah menjadi tenaga haba",h:"Selain cahaya, mentol menghasilkan satu lagi bentuk tenaga."},
+      {lvl:3,c:"aplikasi",t:"Pilih pernyataan yang <b>betul</b> tentang tenaga.",o:["Tenaga tidak boleh dicipta atau dimusnahkan, hanya berubah bentuk","Tenaga boleh dicipta daripada kosong","Tenaga hilang selepas lampu dimatikan","Semua alat hanya menghasilkan satu bentuk tenaga"],a:"Tenaga tidak boleh dicipta atau dimusnahkan, hanya berubah bentuk",h:"Ingat hukum keabadian tenaga."}
+    ],
+    pembetulan:{
+      jenis:{t:"Jenis-jenis Tenaga",d:"Kenali bentuk tenaga asas: kimia (makanan/bateri), suria (matahari), kinetik (objek bergerak), cahaya, haba, bunyi dan elektrik."},
+      perubahan:{t:"Perubahan Tenaga",d:"Apabila alat digunakan, tenaga asal bertukar bentuk. Contohnya: elektrik → haba pada seterika."},
+      aplikasi:{t:"Aplikasi Perubahan Tenaga",d:"Sesuatu alat boleh menghasilkan lebih daripada satu bentuk tenaga hasil, contohnya lampu menghasilkan cahaya dan haba."}
+    },
+    jumlah:8,
+    mesej:(jenis,teks)=>{sd(jenis==="pujian"?"pujian":jenis==="cadangan"?"cadangan":"pencetus",teks);}
+  });
+}
+
+/* ================= FASA 4: CUBA ================= */
+const CH=[
+  {id:"c1",lvl:1,t:"Pembakar roti",i:"🍞",d:"Pembakar roti dipasang ke soket elektrik sehingga roti menjadi garing dan panas.",asal:"Tenaga elektrik",ubah:"Tenaga elektrik → tenaga haba + tenaga cahaya",h:"Apa yang membuatkan roti menjadi panas dan sedikit merah?"},
+  {id:"c2",lvl:1,t:"Gitar dipetik",i:"🎸",d:"Seorang murid memetik tali gitar dengan tangannya.",asal:"Tenaga kinetik",ubah:"Tenaga kinetik → tenaga bunyi",h:"Tangan menggerakkan tali, kemudian terdengar bunyi."},
+  {id:"c3",lvl:2,t:"Lampu jalan suria",i:"🛣️",d:"Lampu jalan suria mengecas bateri pada waktu siang dan menyala pada waktu malam.",asal:"Tenaga suria",ubah:"Tenaga suria → tenaga kimia → tenaga elektrik → tenaga cahaya",h:"Siang serap cahaya matahari, simpan sebagai tenaga kimia dalam bateri, malam jadi tenaga cahaya."},
+  {id:"c4",lvl:3,t:"Basikal elektrik",i:"🚲",d:"Basikal elektrik menggunakan bateri untuk menggerakkan roda dan menyalakan lampu hadapan.",asal:"Tenaga kimia",ubah:"Tenaga kimia → tenaga elektrik → tenaga kinetik + tenaga cahaya",h:"Bateri membekalkan tenaga kimia kepada motor dan lampu."}
+];
+const A={cur:null,t0:0,fails:0};
+function getLvl(){try{if(window.AIAdaptif&&AIAdaptif.tahap)return AIAdaptif.tahap().lvl||2;}catch(e){}return 2;}
+function recC(){const L=getLvl(),left=CH.filter(c=>!S.chal[c.id]);return left.sort((a,b)=>Math.abs(a.lvl-L)-Math.abs(b.lvl-L)||CH.indexOf(a)-CH.indexOf(b))[0]||null;}
+function renderAE(){
+  const L=getLvl();
+  $("#aiaCubaInfo").innerHTML=`<div class="aia"><div class="aiah"><span class="sd sd-ai">AI Adaptif</span><b>Cadangan Aras Cabaran: Aras ${L} (${["","Mudah","Sederhana","Sukar"][L]})</b></div></div>`;
+  $("#chalList").innerHTML=CH.map(c=>`<button data-id="${c.id}" class="${S.chal[c.id]?"done":""}" aria-pressed="${A.cur&&A.cur.id===c.id}"><b>${c.icon||c.i} ${c.t}</b><small>Aras ${c.lvl}${recC()&&recC().id===c.id?" · 🧠 Disyorkan AI":""}</small></button>`).join("");
+  $$("#chalList button").forEach(b=>b.onclick=()=>pickC(CH.find(c=>c.id===b.dataset.id)));
+  if(!A.cur)pickC(recC()||CH[0]);
+  evidence();
+}
+function pickC(c){
+  A.cur=c;A.t0=Date.now();A.fails=0;
+  $$("#chalList button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===c.id));
+  $("#cTitle").textContent=c.t;$("#cIcon").textContent=c.icon||c.i;$("#cDesc").textContent=c.d;$("#cFb").innerHTML="";
+  const sel=(id,l,o)=>`<label style="display:flex;flex-direction:column;gap:2px;font-weight:700;font-size:14.5px">${l}<select id="${id}" style="font:inherit;padding:8px;border-radius:10px;border:1.5px solid var(--line)"><option value="">Pilih ramalan</option>${o.map(x=>`<option>${x}</option>`).join("")}</select></label>`;
+  $("#cAsk").innerHTML=sel("pA","Apakah tenaga asal?",["Tenaga elektrik","Tenaga kimia","Tenaga suria","Tenaga kinetik"])+
+    sel("pB","Apakah perubahan tenaga yang berlaku?",["Tenaga elektrik → tenaga haba + tenaga cahaya","Tenaga kinetik → tenaga bunyi","Tenaga suria → tenaga kimia → tenaga elektrik → tenaga cahaya","Tenaga kimia → tenaga elektrik → tenaga kinetik + tenaga cahaya"]);
+}
+$("#cTest").onclick=()=>{
+  const c=A.cur,a=$("#pA").value,b=$("#pB").value;
+  if(!a||!b){$("#cFb").innerHTML=`<div class="fb info">Pilih kedua-dua ramalan dahulu.</div>`;return;}
+  const ok=a===c.asal&&b===c.ubah;
+  S.preds.push(ok?1:0);
+  const secs=Math.max(1,Math.round((Date.now()-A.t0)/1000));
+  if(window.AIAdaptif&&AIAdaptif.rekod){AIAdaptif.rekod({ok:ok,hints:A.fails,secs:secs,exp:20,concept:"aplikasi"});}
+  if(ok&&!S.chal[c.id]){S.chal[c.id]=true;star(3);}
+  if(!ok)A.fails++;
+  const all=CH.every(x=>S.chal[x.id]);
+  if(all){S.done[3]=true;award("Pakar Tenaga");}
+  save();
+  $("#cFb").innerHTML=`<div class="fb ${ok?"ok":"bad"}">${ok?pr()+" Ramalan tepat! "+c.asal+" bertukar menjadi ("+c.ubah+").":"Belum tepat. Petunjuk: "+c.h}</div>`+(ok&&!all?`<div class="row" style="margin-top:8px"><button class="btn sm" id="cNext">Situasi seterusnya</button></div>`:"");
+  sd(ok?"pujian":"cadangan",ok?"Ramalan kamu tepat! Kamu berjaya mengelaskan jenis dan perubahan tenaga.":"Belum tepat. Cuba baca petunjuk: "+c.h);
+  const n=$("#cNext");if(n)n.onclick=()=>pickC(recC()||CH[0]);
+  renderAE();evidence();
+};
+function evidence(){
+  $("#evDone").textContent=CH.filter(c=>S.chal[c.id]).length+"/4";
+  const p=S.preds;
+  $("#evAcc").textContent=p.length?Math.round(p.reduce((a,b)=>a+b,0)/p.length*100)+"%":"–";
+  $("#evTrials").textContent=S.log.length;
+}
+
+/* Peringatan 25 saat */
+sdIdle(()=>{
+  if(S.phase===0){if(!started)return "Tekan salah satu butang Mula untuk memulakan misi imbas kad.";const nx=MIS.find(m=>!S.mis[m.id]);return nx?"Masih di situ? Cuba misi: "+nx.t:null;}
+  if(S.phase===1)return "Jangan lupa tulis atau cakap refleksi kamu, kemudian tekan Semak refleksi.";
+  if(S.phase===2)return "Cuba jawab kuiz adaptif atau semak penerangan kamu.";
+  const c=CH.find(x=>!S.chal[x.id]);return c?"Satu lagi situasi menunggu kamu: "+c.t+".":null;
+});
+
+/* Butang Mula Semula */
+(function(){const R=$('#resetAll');let armT=null;
+  R.addEventListener('click',()=>{
+    if(!R.classList.contains('warn')){R.classList.add('warn');R.textContent='Tekan lagi untuk padam semua';clearTimeout(armT);armT=setTimeout(()=>{R.classList.remove('warn');R.textContent='🔄 Mula semula';},4000);return;}
+    try{localStorage.removeItem(KEY);if(window.AIAdaptif&&AIAdaptif.setSemula)AIAdaptif.setSemula();}catch(e){}
+    location.reload();
+  });
+})();
+
+/* Navigasi bawah panel */
+(function(){const N=["Alami","Renung","Faham","Cuba"];
+  document.querySelectorAll('.panel[data-p]').forEach(p=>{const i=+p.dataset.p;const d=document.createElement('div');d.className='pnav';
+    d.innerHTML=(i>0?'<button class="btn ghost" data-nav="'+(i-1)+'">← '+i+' '+N[i-1]+'</button>':'<span></span>')+'<span class="sp"></span>'+
+      (i<3?'<button class="btn" data-nav="'+(i+1)+'">'+(i+2)+' '+N[i+1]+' →</button>':'');
+    p.appendChild(d);});
+  document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.nav)));
+})();
+
+layout();build();renderLeaf();requestAnimationFrame(loop);go(S.phase||0);
+})();
+</script>
+
+<footer class="credit" role="contentinfo">
+  <p>Berdasarkan template DidikARealiti AI © 2026 FTSM, Universiti Kebangsaan Malaysia (CC BY-NC-SA 4.0)</p>
+  <p>Diadaptasi oleh [nama guru, sekolah]</p>
+</footer>
+</body></html>
